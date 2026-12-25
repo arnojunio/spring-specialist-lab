@@ -3,7 +3,7 @@
 ## Fase 1 (v1.0): Spring Core & AOP
 - [x] Aplicar recursos de Java 21 (Records, Sealed Classes, Pattern Matching) no domínio
 - [x] Subir módulo apenas com `spring-context` e `spring-aop` (sem Spring Boot) — registrar serviços e repositórios em memória via `@Configuration` e `@Bean`
-- [ ] Criar Aspecto customizado (`@Around` + `@AuditarOperacao`) para medir tempo e auditar status
+- [x] Criar Aspecto customizado (`@Around` + `@AuditarOperacao`) para medir tempo e auditar status
 - [ ] Reproduzir e corrigir falha de `self-invocation` em proxy AOP (comparar JDK Dynamic Proxy vs. CGLIB)
 
 ## Fase 2 (v2.0): Spring Boot & APIs

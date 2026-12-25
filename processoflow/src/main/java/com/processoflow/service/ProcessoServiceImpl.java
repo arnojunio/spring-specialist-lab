@@ -4,6 +4,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.processoflow.aop.AuditarOperacao;
 import com.processoflow.domain.Processo;
 import com.processoflow.domain.Protocolo;
 import com.processoflow.repository.ProcessoRepository;
@@ -17,6 +18,7 @@ public class ProcessoServiceImpl implements ProcessoService {
     }
 
     @Override
+    @AuditarOperacao("ABRIR_PROCESSO")
     public void abrir(String numProtocolo, String assunto) {
         Protocolo protocolo = new Protocolo(numProtocolo);
         if (this.processoRepository.buscarPorProtocolo(protocolo).isPresent()) {
@@ -27,6 +29,7 @@ public class ProcessoServiceImpl implements ProcessoService {
     }
 
     @Override
+    @AuditarOperacao("ENCAMINHAR_PROCESSO")
     public void encaminhar(String numProtocolo, String setorDestino, String analista, String despacho) {
         Processo processo = this.buscarProcessoOuRetornarErro(numProtocolo);
         processo.encaminhar(setorDestino, analista, despacho);
@@ -34,6 +37,7 @@ public class ProcessoServiceImpl implements ProcessoService {
     }
 
     @Override
+    @AuditarOperacao("DEFERIR_PROCESSO")
     public void deferir(String numProtocolo, String parecer) {
         Processo processo = this.buscarProcessoOuRetornarErro(numProtocolo);
         processo.deferir(parecer);
@@ -41,6 +45,7 @@ public class ProcessoServiceImpl implements ProcessoService {
     }
 
     @Override
+    @AuditarOperacao("INDEFERIR_PROCESSO")
     public void indeferir(String numProtocolo, String motivo) {
         Processo processo = this.buscarProcessoOuRetornarErro(numProtocolo);
         processo.indeferir(motivo);
