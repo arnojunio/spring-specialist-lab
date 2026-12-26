@@ -10,6 +10,7 @@ import com.processoflow.repository.InMemoryProcessoRepository;
 import com.processoflow.repository.ProcessoRepository;
 import com.processoflow.service.ProcessoService;
 import com.processoflow.service.ProcessoServiceImpl;
+import com.processoflow.service.ProcessoWorkflowService;
 
 @Configuration
 @EnableAspectJAutoProxy(proxyTargetClass = true)
@@ -32,5 +33,10 @@ public class AppConfig {
     @Bean
     public AuditoriaAspect auditoriaAspect(AuditoriaStore auditoriaStore) {
         return new AuditoriaAspect(auditoriaStore);
+    }
+
+    @Bean
+    public ProcessoWorkflowService processoWorkflowService(ProcessoService processoService) {
+        return new ProcessoWorkflowService(processoService);
     }
 }

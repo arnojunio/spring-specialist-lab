@@ -63,4 +63,12 @@ public class ProcessoServiceImpl implements ProcessoService {
                         () -> new NoSuchElementException("Processo não encontrado para o protocolo: " + numProtocolo));
     }
 
+    @Override
+    public void abrirEEncaminharComSelfInvocation(
+            String numProtocolo, String assunto, String setorDestino, String analista, String despacho) {
+
+        this.abrir(numProtocolo, assunto);
+        this.encaminhar(numProtocolo, setorDestino, analista, despacho);
+    }
+
 }

@@ -15,4 +15,7 @@ public interface ProcessoService {
     void indeferir(String numProtocolo, String motivo);
 
     Optional<Processo> buscarPorProtocolo(Protocolo protocolo);
+
+    void abrirEEncaminharComSelfInvocation(String numProtocolo, String assunto, String setorDestino, String analista,
+            String despacho);
 }
