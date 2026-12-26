@@ -7,7 +7,7 @@
 - [x] Reproduzir e corrigir falha de `self-invocation` em proxy AOP (comparar JDK Dynamic Proxy vs. CGLIB)
 
 ## Fase 2 (v2.0): Spring Boot & APIs
-- [ ] Migrar para Spring Boot Web com DTOs em Records e validação via `@Valid`
+- [x] Migrar para Spring Boot Web com DTOs em Records e validação via `@Valid`
 - [ ] Implementar `@RestControllerAdvice` retornando erros no padrão RFC 7807 (`ProblemDetail`)
 - [ ] Criar Starter próprio (`correlation-id-spring-boot-starter`) com `AutoConfiguration.imports` propagando `X-Correlation-Id` via MDC usando `@ConditionalOnProperty`
 - [ ] Configurar SpringDoc (OpenAPI 3) e escrever testes `@WebMvcTest` com `MockMvc`
