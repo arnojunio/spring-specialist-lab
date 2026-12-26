@@ -2,7 +2,6 @@ package com.processoflow.web;
 
 import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.processoflow.domain.Processo;
@@ -41,7 +39,8 @@ public class ProcessoController {
 
         this.processoService.abrir(request.numProtocolo(), request.assunto());
         Optional<Processo> processo = this.processoService.buscarPorProtocolo(new Protocolo(request.numProtocolo()));
-        Processo processoSalvo = processo.orElseThrow(() -> new ProcessoNotFoundException(request.numProtocolo()));
+        Processo processoSalvo = processo.orElseThrow(() -> new ProcessoNotFoundException(
+                "Processo não encontrado para o protocolo: " + request.numProtocolo()));
 
         var response = ProcessoResponse.from(processoSalvo);
 
@@ -91,7 +90,7 @@ public class ProcessoController {
     private ProcessoResponse buscarProcessoResponse(String protocolo) {
         Optional<Processo> processo = this.processoService.buscarPorProtocolo(new Protocolo(protocolo));
         return processo.map(ProcessoResponse::from)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo não encontrado!"));
+                .orElseThrow(() -> new ProcessoNotFoundException(protocolo));
     }
 
 }

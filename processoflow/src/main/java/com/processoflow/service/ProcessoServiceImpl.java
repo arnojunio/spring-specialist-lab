@@ -1,12 +1,13 @@
 package com.processoflow.service;
 
-import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 
 import com.processoflow.aop.AuditarOperacao;
 import com.processoflow.domain.Processo;
 import com.processoflow.domain.Protocolo;
+import com.processoflow.exceptions.ProcessoNotFoundException;
+import com.processoflow.exceptions.ProtocoloDuplicadoException;
 import com.processoflow.repository.ProcessoRepository;
 
 public class ProcessoServiceImpl implements ProcessoService {
@@ -22,7 +23,7 @@ public class ProcessoServiceImpl implements ProcessoService {
     public void abrir(String numProtocolo, String assunto) {
         Protocolo protocolo = new Protocolo(numProtocolo);
         if (this.processoRepository.buscarPorProtocolo(protocolo).isPresent()) {
-            throw new IllegalArgumentException("Processo já existe com o protocolo: " + numProtocolo);
+            throw new ProtocoloDuplicadoException();
         }
         Processo processo = new Processo(protocolo, assunto);
         this.processoRepository.salvar(processo);
@@ -59,8 +60,7 @@ public class ProcessoServiceImpl implements ProcessoService {
 
     private Processo buscarProcessoOuRetornarErro(String numProtocolo) {
         return this.processoRepository.buscarPorProtocolo(new Protocolo(numProtocolo))
-                .orElseThrow(
-                        () -> new NoSuchElementException("Processo não encontrado para o protocolo: " + numProtocolo));
+                .orElseThrow(() -> new ProcessoNotFoundException());
     }
 
     @Override

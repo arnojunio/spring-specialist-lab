@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.NoSuchElementException;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +12,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 
 import com.processoflow.config.AppConfig;
 import com.processoflow.domain.Protocolo;
+import com.processoflow.exceptions.ProcessoNotFoundException;
 import com.processoflow.service.ProcessoService;
 
 public class AuditoriaAspectTest {
@@ -55,7 +54,7 @@ public class AuditoriaAspectTest {
 
     @Test
     public void deveAuditarOperacaoComErro() {
-        assertThrows(NoSuchElementException.class,
+        assertThrows(ProcessoNotFoundException.class,
                 () -> this.processoService.encaminhar("123", "DTI", "Arno Morais",
                         "Encaminhando para DTI"));
         assertEquals(1, this.store.listarTodos().size());

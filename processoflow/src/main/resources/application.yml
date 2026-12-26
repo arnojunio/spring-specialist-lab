@@ -1,6 +1,9 @@
 spring:
   application:
     name: processoflow
+  mvc:
+    problemdetails:
+      enabled: true
     
 server:
   port: 8080

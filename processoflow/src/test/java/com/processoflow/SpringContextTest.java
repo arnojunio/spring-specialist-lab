@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.NoSuchElementException;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +16,8 @@ import com.processoflow.domain.Aberto;
 import com.processoflow.domain.Deferido;
 import com.processoflow.domain.EmAnalise;
 import com.processoflow.domain.Protocolo;
+import com.processoflow.exceptions.ProcessoNotFoundException;
+import com.processoflow.exceptions.ProtocoloDuplicadoException;
 import com.processoflow.service.ProcessoService;
 
 public class SpringContextTest {
@@ -58,13 +58,13 @@ public class SpringContextTest {
         this.processoService.abrir("123", "Adicional de qualificação");
         var processo = this.processoService.buscarPorProtocolo(protocolo);
         assertTrue(processo.isPresent());
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ProtocoloDuplicadoException.class,
                 () -> this.processoService.abrir("123", "Adicional de qualificação"));
     }
 
     @Test
     void shoudNotEncaminharProtocoloInexistente() {
-        assertThrows(NoSuchElementException.class,
+        assertThrows(ProcessoNotFoundException.class,
                 () -> this.processoService.encaminhar("123", "DTI", "Arno Morais",
                         "Encaminhando para DTI"));
     }
