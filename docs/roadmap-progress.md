@@ -10,7 +10,7 @@
 - [x] Migrar para Spring Boot Web com DTOs em Records e validação via `@Valid`
 - [x] Implementar `@RestControllerAdvice` retornando erros no padrão RFC 7807 (`ProblemDetail`)
 - [x] Criar Starter próprio (`correlation-id-spring-boot-starter`) com `AutoConfiguration.imports` propagando `X-Correlation-Id` via MDC usando `@ConditionalOnProperty`
-- [ ] Configurar SpringDoc (OpenAPI 3) e escrever testes `@WebMvcTest` com `MockMvc`
+- [x] Configurar SpringDoc (OpenAPI 3) e escrever testes `@WebMvcTest` com `MockMvc`
 
 ## Fase 3 (v3.0): Persistência & Transações
 - [ ] Modelar `Processo`, `Movimentacao`, `Setor` e `DocumentoAnexo` com migrations Flyway
