@@ -7,3 +7,7 @@ spring:
     
 server:
   port: 8080
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId:-NO-CID}] %logger{36} - %msg%n"

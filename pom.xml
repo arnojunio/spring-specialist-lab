@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  
+  <groupId>br.com.specialist</groupId>
+  <artifactId>spring-specialist-lab</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>correlation-id-spring-boot-starter</module>
+    <module>processoflow</module> 
+  </modules>
+</project>
