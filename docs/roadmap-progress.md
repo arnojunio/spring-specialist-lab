@@ -13,7 +13,7 @@
 - [x] Configurar SpringDoc (OpenAPI 3) e escrever testes `@WebMvcTest` com `MockMvc`
 
 ## Fase 3 (v3.0): Persistência & Transações
-- [ ] Modelar `Processo`, `Movimentacao`, `Setor` e `DocumentoAnexo` com migrations Flyway
+- [x] Modelar `Processo`, `Movimentacao`, `Setor` e `DocumentoAnexo` com migrations Flyway
 - [ ] Reproduzir o problema N+1 no SQL gerado e resolver com `JOIN FETCH` / `@EntityGraph` / DTO
 - [ ] Adicionar `@Version` (Lock Otimista) para evitar sobrescrita em despachos simultâneos
 - [ ] Aplicar `@Transactional(REQUIRES_NEW)` para persistir log de falha mesmo com rollback

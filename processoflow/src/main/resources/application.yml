@@ -4,10 +4,22 @@ spring:
   mvc:
     problemdetails:
       enabled: true
-    
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/processoflow}
+    username: ${DB_USERNAME:processoflow}
+    password: ${DB_PASSWORD:processoflow}
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
 server:
   port: 8080
 
 logging:
+  level:
+    org.hibernate.SQL: DEBUG
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId:-NO-CID}] %logger{36} - %msg%n"
