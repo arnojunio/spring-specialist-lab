@@ -15,7 +15,7 @@
 ## Fase 3 (v3.0): Persistência & Transações
 - [x] Modelar `Processo`, `Movimentacao`, `Setor` e `DocumentoAnexo` com migrations Flyway
 - [x] Reproduzir o problema N+1 no SQL gerado e resolver com `JOIN FETCH` / `@EntityGraph` / DTO
-- [ ] Adicionar `@Version` (Lock Otimista) para evitar sobrescrita em despachos simultâneos
+- [x] Adicionar `@Version` (Lock Otimista) para evitar sobrescrita em despachos simultâneos
 - [ ] Aplicar `@Transactional(REQUIRES_NEW)` para persistir log de falha mesmo com rollback
 - [ ] Escrever testes de integração com Testcontainers usando PostgreSQL real
 

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,6 +20,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import com.processoflow.exceptions.ProcessoNotFoundException;
 import com.processoflow.exceptions.ProtocoloDuplicadoException;
 import com.processoflow.web.dtos.InvalidField;
+
+import jakarta.persistence.OptimisticLockException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -68,6 +71,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Erro interno: {}", e.getMessage(), e);
         return this.buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "Erro interno",
                 "Ocorreu um erro inesperado. Tente novamente mais tarde.");
+    }
+
+    @ExceptionHandler({ OptimisticLockException.class, ObjectOptimisticLockingFailureException.class })
+    public ProblemDetail handleOptimisticLock(RuntimeException e) {
+        return this.buildProblem(HttpStatus.CONFLICT, "optimistic-lock-conflict", "Conflito de concorrência",
+                "O registro foi atualizado por outro usuário. Tente novamente.");
     }
 
     private ProblemDetail buildProblem(HttpStatus status, String typeSlug, String title, String detail) {

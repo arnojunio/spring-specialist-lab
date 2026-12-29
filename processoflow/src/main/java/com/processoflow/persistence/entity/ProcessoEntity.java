@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "processo")
@@ -53,6 +54,10 @@ public class ProcessoEntity {
 
     @OneToMany(mappedBy = "processo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DocumentoAnexoEntity> documentosAnexos = new ArrayList<>();
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
     protected ProcessoEntity() {
     }
@@ -111,6 +116,10 @@ public class ProcessoEntity {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public List<MovimentacaoEntity> getMovimentacoes() {

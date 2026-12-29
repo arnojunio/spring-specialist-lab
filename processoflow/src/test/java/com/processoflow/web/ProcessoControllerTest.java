@@ -3,7 +3,6 @@ package com.processoflow.web;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -26,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.processoflow.domain.Processo;
 import com.processoflow.domain.Protocolo;
 import com.processoflow.exceptions.ProtocoloDuplicadoException;
+import com.processoflow.persistence.entity.ProcessoEntity;
 import com.processoflow.service.ProcessoService;
 import com.processoflow.web.dtos.AbrirProcessoRequest;
 import com.processoflow.web.dtos.DeferirProcessoRequest;
@@ -33,6 +33,7 @@ import com.processoflow.web.dtos.EncaminharProcessoRequest;
 import com.processoflow.web.dtos.IndeferirProcessoRequest;
 
 import org.springframework.http.MediaType;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @WebMvcTest(ProcessoController.class)
 public class ProcessoControllerTest {
@@ -215,5 +216,19 @@ public class ProcessoControllerTest {
                 .andExpect(jsonPath("$.title").value("Method Not Allowed"));
 
         verifyNoInteractions(processoService);
+    }
+
+    @Test
+    void shouldThrowOptimisticLockException() throws Exception {
+        EncaminharProcessoRequest request = new EncaminharProcessoRequest("DTI", "Fulano de Tal", "Encaminhando");
+        doThrow(new ObjectOptimisticLockingFailureException(ProcessoEntity.class, 1L)).when(processoService)
+                .encaminhar("123", "DTI", "Fulano de Tal", "Encaminhando");
+
+        mockMvc.perform(post("/api/processos/123/encaminhamentos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Conflito de concorrência"));
     }
 }
