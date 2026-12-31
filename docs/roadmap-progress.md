@@ -16,8 +16,8 @@
 - [x] Modelar `Processo`, `Movimentacao`, `Setor` e `DocumentoAnexo` com migrations Flyway
 - [x] Reproduzir o problema N+1 no SQL gerado e resolver com `JOIN FETCH` / `@EntityGraph` / DTO
 - [x] Adicionar `@Version` (Lock Otimista) para evitar sobrescrita em despachos simultâneos
-- [ ] Aplicar `@Transactional(REQUIRES_NEW)` para persistir log de falha mesmo com rollback
-- [ ] Escrever testes de integração com Testcontainers usando PostgreSQL real
+- [x] Aplicar `@Transactional(REQUIRES_NEW)` para persistir log de falha mesmo com rollback
+- [x] Escrever testes de integração com Testcontainers usando PostgreSQL real
 
 ## Fase 4 (v4.0): Spring Security & OAuth2
 - [ ] Subir Keycloak no Docker Compose com Realm, Client e roles (`SOLICITANTE`, `ANALISTA`, `GESTOR`)

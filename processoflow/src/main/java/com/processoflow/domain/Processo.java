@@ -3,12 +3,30 @@ package com.processoflow.domain;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Processo {
     private final Protocolo protocolo;
     private final String assunto;
     private StatusProcesso status;
     private final List<Movimentacao> movimentacoes;
+
+    private Processo(Protocolo protocolo, String assunto, StatusProcesso status, List<Movimentacao> movimentacoes) {
+        this.protocolo = protocolo;
+        this.assunto = assunto;
+        this.status = status;
+        this.movimentacoes = new ArrayList<>(movimentacoes);
+    }
+
+    public static Processo reconstituir(Protocolo protocolo, String assunto, StatusProcesso status,
+            List<Movimentacao> movimentacoes) {
+        Objects.requireNonNull(protocolo);
+        Objects.requireNonNull(assunto);
+        Objects.requireNonNull(status);
+        Objects.requireNonNull(movimentacoes);
+
+        return new Processo(protocolo, assunto, status, movimentacoes);
+    }
 
     public Processo(Protocolo protocolo, String assunto) {
         if (protocolo == null) {

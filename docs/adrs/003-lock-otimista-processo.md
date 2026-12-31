@@ -8,7 +8,7 @@
 No **ProcessoFlow**, dois analistas podem abrir o mesmo processo ao mesmo tempo e tentar registrar um despacho ou alterar o status simultaneamente. Sem controle de concorrência, ocorreria o problema de *lost update* (a segunda gravação sobrescreveria silenciosamente a primeira), gerando inconsistência no histórico de tramitação.
 
 ## Decisão
-Adotar **Lock Otimista** via anotação `@Version` (campo `Long version`) na entidade JPA `Processo`. A coluna será gerenciada via migration do **Flyway** (`ALTER TABLE processo ADD COLUMN version BIGINT NOT NULL DEFAULT 0`).
+Adotar **Lock Otimista** via anotação `@Version` (campo `Long version`) na entidade JPA `ProcessoEntity`. A coluna será gerenciada via migration do **Flyway** (`V2__add_version_to_processo.sql` — `ALTER TABLE processo ADD COLUMN version BIGINT NOT NULL DEFAULT 0`).
 
 Em caso de conflito (`OptimisticLockException` / `ObjectOptimisticLockingFailureException`), o `@RestControllerAdvice` converterá o erro para HTTP `409 Conflict` no formato **RFC 7807 (`ProblemDetail`)**, instruindo o cliente a recarregar o processo antes de reenviar o despacho.
 

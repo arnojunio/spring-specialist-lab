@@ -37,198 +37,200 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @WebMvcTest(ProcessoController.class)
 public class ProcessoControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+        @Autowired
+        private ObjectMapper objectMapper;
 
-    @MockitoBean
-    private ProcessoService processoService;
+        @MockitoBean
+        private ProcessoService processoService;
 
-    @Test
-    void shouldCreateProcessSuccessfully() throws Exception {
-        AbrirProcessoRequest request = new AbrirProcessoRequest("123", "Processo de Teste");
-        Protocolo protocolo = new Protocolo("123");
-        Processo processo = new Processo(protocolo, "Processo de Teste");
-        when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
+        @Test
+        void shouldCreateProcessSuccessfully() throws Exception {
+                AbrirProcessoRequest request = new AbrirProcessoRequest("123", "Processo de Teste");
+                Protocolo protocolo = new Protocolo("123");
+                Processo processo = new Processo(protocolo, "Processo de Teste");
+                when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
 
-        mockMvc.perform(post("/api/processos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(header().string("Location", "http://localhost/api/processos/123"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.protocolo").value("123"))
-                .andExpect(jsonPath("$.status").value("ABERTO"));
+                mockMvc.perform(post("/api/processos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(header().string("Location", "http://localhost/api/processos/123"))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.protocolo").value("123"))
+                                .andExpect(jsonPath("$.status").value("ABERTO"));
 
-        verify(processoService).abrir("123", "Processo de Teste");
-    }
+                verify(processoService).abrir("123", "Processo de Teste");
+        }
 
-    @Test
-    void shouldNotCreateProcessoWithInvalidInputData() throws Exception {
-        AbrirProcessoRequest request = new AbrirProcessoRequest("", "");
+        @Test
+        void shouldNotCreateProcessoWithInvalidInputData() throws Exception {
+                AbrirProcessoRequest request = new AbrirProcessoRequest("", "");
 
-        mockMvc.perform(post("/api/processos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errors").isNotEmpty());
+                mockMvc.perform(post("/api/processos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.errors").isNotEmpty());
 
-        verifyNoInteractions(processoService);
-    }
+                verifyNoInteractions(processoService);
+        }
 
-    @Test
-    void shouldNotCreateProcessWhenProtocolAlreadyExists() throws Exception {
-        AbrirProcessoRequest request = new AbrirProcessoRequest("123", "Processo de Teste");
-        doThrow(new ProtocoloDuplicadoException("Já existe um protocolo com este número!"))
-                .when(processoService).abrir("123", "Processo de Teste");
+        @Test
+        void shouldNotCreateProcessWhenProtocolAlreadyExists() throws Exception {
+                AbrirProcessoRequest request = new AbrirProcessoRequest("123", "Processo de Teste");
+                doThrow(new ProtocoloDuplicadoException("Já existe um protocolo com este número!"))
+                                .when(processoService).abrir("123", "Processo de Teste");
 
-        mockMvc.perform(post("/api/processos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Protocolo duplicado"))
-                .andExpect(jsonPath("$.status").value(409));
-    }
+                mockMvc.perform(post("/api/processos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isConflict())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.title").value("Protocolo duplicado"))
+                                .andExpect(jsonPath("$.status").value(409));
+        }
 
-    @Test
-    void shouldFindCreatedProcessByProtocol() throws Exception {
-        Protocolo protocolo = new Protocolo("123");
-        Processo processo = new Processo(protocolo, "Processo de Teste");
-        when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
+        @Test
+        void shouldFindCreatedProcessByProtocol() throws Exception {
+                Protocolo protocolo = new Protocolo("123");
+                Processo processo = new Processo(protocolo, "Processo de Teste");
+                when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
 
-        mockMvc.perform(get("/api/processos/123"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.protocolo").value("123"))
-                .andExpect(jsonPath("$.status").value("ABERTO"));
+                mockMvc.perform(get("/api/processos/123"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.protocolo").value("123"))
+                                .andExpect(jsonPath("$.status").value("ABERTO"));
 
-        verify(processoService).buscarPorProtocolo(protocolo);
-    }
+                verify(processoService).buscarPorProtocolo(protocolo);
+        }
 
-    @Test
-    void shouldNotFindNonExistentProcess() throws Exception {
-        when(processoService.buscarPorProtocolo(any(Protocolo.class))).thenReturn(Optional.empty());
+        @Test
+        void shouldNotFindNonExistentProcess() throws Exception {
+                when(processoService.buscarPorProtocolo(any(Protocolo.class))).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/processos/123"))
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(status().isNotFound());
-    }
+                mockMvc.perform(get("/api/processos/123"))
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(status().isNotFound());
+        }
 
-    @Test
-    void shouldForwardProcessSuccessfully() throws Exception {
-        EncaminharProcessoRequest request = new EncaminharProcessoRequest("DTI", "Fulano de Tal", "Encaminhando");
-        Protocolo protocolo = new Protocolo("123");
-        Processo processo = new Processo(protocolo, "Processo de Teste");
-        processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
-        when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
-        mockMvc.perform(post("/api/processos/123/encaminhamentos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.protocolo").value("123"))
-                .andExpect(jsonPath("$.status").value("EM_ANALISE"));
+        @Test
+        void shouldForwardProcessSuccessfully() throws Exception {
+                EncaminharProcessoRequest request = new EncaminharProcessoRequest("DTI", "Fulano de Tal",
+                                "Encaminhando");
+                Protocolo protocolo = new Protocolo("123");
+                Processo processo = new Processo(protocolo, "Processo de Teste");
+                processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
+                when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
+                mockMvc.perform(post("/api/processos/123/encaminhamentos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.protocolo").value("123"))
+                                .andExpect(jsonPath("$.status").value("EM_ANALISE"));
 
-        verify(processoService).encaminhar("123", "DTI", "Fulano de Tal", "Encaminhando");
-    }
+                verify(processoService).encaminhar("123", "DTI", "Fulano de Tal", "Encaminhando");
+        }
 
-    @Test
-    void shouldNotForwardProcessWithInvalidData() throws Exception {
-        EncaminharProcessoRequest request = new EncaminharProcessoRequest("", "", "");
-        mockMvc.perform(post("/api/processos/123/encaminhamentos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errors").isNotEmpty());
+        @Test
+        void shouldNotForwardProcessWithInvalidData() throws Exception {
+                EncaminharProcessoRequest request = new EncaminharProcessoRequest("", "", "");
+                mockMvc.perform(post("/api/processos/123/encaminhamentos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.errors").isNotEmpty());
 
-        verifyNoInteractions(processoService);
-    }
+                verifyNoInteractions(processoService);
+        }
 
-    @Test
-    void shouldGrantProcessSuccessfully() throws Exception {
-        DeferirProcessoRequest request = new DeferirProcessoRequest("Deferido");
-        Protocolo protocolo = new Protocolo("123");
-        Processo processo = new Processo(protocolo, "Processo de Teste");
-        processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
-        processo.deferir("Deferido");
-        when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
-        mockMvc.perform(post("/api/processos/123/deferimento")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.protocolo").value("123"))
-                .andExpect(jsonPath("$.status").value("DEFERIDO"));
+        @Test
+        void shouldGrantProcessSuccessfully() throws Exception {
+                DeferirProcessoRequest request = new DeferirProcessoRequest("Deferido");
+                Protocolo protocolo = new Protocolo("123");
+                Processo processo = new Processo(protocolo, "Processo de Teste");
+                processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
+                processo.deferir("Deferido");
+                when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
+                mockMvc.perform(post("/api/processos/123/deferimento")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.protocolo").value("123"))
+                                .andExpect(jsonPath("$.status").value("DEFERIDO"));
 
-        verify(processoService).deferir("123", "Deferido");
-    }
+                verify(processoService).deferir("123", "Deferido");
+        }
 
-    @Test
-    void shouldNotGrantProcessWithInvalidData() throws Exception {
-        DeferirProcessoRequest request = new DeferirProcessoRequest("");
-        mockMvc.perform(post("/api/processos/123/deferimento")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errors").isNotEmpty());
+        @Test
+        void shouldNotGrantProcessWithInvalidData() throws Exception {
+                DeferirProcessoRequest request = new DeferirProcessoRequest("");
+                mockMvc.perform(post("/api/processos/123/deferimento")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.errors").isNotEmpty());
 
-        verifyNoInteractions(processoService);
-    }
+                verifyNoInteractions(processoService);
+        }
 
-    @Test
-    void shouldDenyProcessSuccessfully() throws Exception {
-        IndeferirProcessoRequest request = new IndeferirProcessoRequest("Indeferido");
-        Protocolo protocolo = new Protocolo("123");
-        Processo processo = new Processo(protocolo, "Processo de Teste");
-        processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
-        processo.indeferir("Indeferido");
-        when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
-        mockMvc.perform(post("/api/processos/123/indeferimento")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.protocolo").value("123"))
-                .andExpect(jsonPath("$.status").value("INDEFERIDO"));
+        @Test
+        void shouldDenyProcessSuccessfully() throws Exception {
+                IndeferirProcessoRequest request = new IndeferirProcessoRequest("Indeferido");
+                Protocolo protocolo = new Protocolo("123");
+                Processo processo = new Processo(protocolo, "Processo de Teste");
+                processo.encaminhar("DTI", "Fulano de Tal", "Encaminhando");
+                processo.indeferir("Indeferido");
+                when(processoService.buscarPorProtocolo(protocolo)).thenReturn(Optional.of(processo));
+                mockMvc.perform(post("/api/processos/123/indeferimento")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.protocolo").value("123"))
+                                .andExpect(jsonPath("$.status").value("INDEFERIDO"));
 
-        verify(processoService).indeferir("123", "Indeferido");
-    }
+                verify(processoService).indeferir("123", "Indeferido");
+        }
 
-    @Test
-    void shouldNotDenyProcessWithInvalidData() throws Exception {
-        IndeferirProcessoRequest request = new IndeferirProcessoRequest("");
-        mockMvc.perform(post("/api/processos/123/indeferimento")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errors").isNotEmpty());
+        @Test
+        void shouldNotDenyProcessWithInvalidData() throws Exception {
+                IndeferirProcessoRequest request = new IndeferirProcessoRequest("");
+                mockMvc.perform(post("/api/processos/123/indeferimento")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.errors").isNotEmpty());
 
-        verifyNoInteractions(processoService);
-    }
+                verifyNoInteractions(processoService);
+        }
 
-    @Test
-    void shouldFallbackAnyMethodToGenericExceptionHandler() throws Exception {
-        mockMvc.perform(patch("/api/processos/123"))
-                .andExpect(status().isMethodNotAllowed())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Method Not Allowed"));
+        @Test
+        void shouldFallbackAnyMethodToGenericExceptionHandler() throws Exception {
+                mockMvc.perform(patch("/api/processos/123"))
+                                .andExpect(status().isMethodNotAllowed())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.title").value("Method Not Allowed"));
 
-        verifyNoInteractions(processoService);
-    }
+                verifyNoInteractions(processoService);
+        }
 
-    @Test
-    void shouldThrowOptimisticLockException() throws Exception {
-        EncaminharProcessoRequest request = new EncaminharProcessoRequest("DTI", "Fulano de Tal", "Encaminhando");
-        doThrow(new ObjectOptimisticLockingFailureException(ProcessoEntity.class, 1L)).when(processoService)
-                .encaminhar("123", "DTI", "Fulano de Tal", "Encaminhando");
+        @Test
+        void shouldThrowOptimisticLockException() throws Exception {
+                EncaminharProcessoRequest request = new EncaminharProcessoRequest("DTI", "Fulano de Tal",
+                                "Encaminhando");
+                doThrow(new ObjectOptimisticLockingFailureException(ProcessoEntity.class, 1L)).when(processoService)
+                                .encaminhar("123", "DTI", "Fulano de Tal", "Encaminhando");
 
-        mockMvc.perform(post("/api/processos/123/encaminhamentos")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Conflito de concorrência"));
-    }
+                mockMvc.perform(post("/api/processos/123/encaminhamentos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
+                                .andExpect(status().isConflict())
+                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                .andExpect(jsonPath("$.title").value("Conflito de concorrência"));
+        }
 }
